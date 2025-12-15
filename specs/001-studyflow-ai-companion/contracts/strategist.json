@@ -1,0 +1,288 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Strategist Agent Contract",
+  "description": "Input/output contract for the Strategist AI agent that provides task prioritization and strategic recommendations",
+  "version": "1.0.0",
+  "definitions": {
+    "Task": {
+      "type": "object",
+      "description": "Academic task/obligation managed by the student",
+      "required": ["id", "name", "course", "due_date", "description", "importance"],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Unique auto-incrementing identifier",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "description": "Task name (e.g., 'CS 101 Final Project')",
+          "minLength": 1
+        },
+        "course": {
+          "type": "string",
+          "description": "Course name (e.g., 'Computer Science')",
+          "minLength": 1
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date",
+          "description": "ISO 8601 date (YYYY-MM-DD) - must be today or future"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed task description for complexity analysis"
+        },
+        "importance": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High"],
+          "description": "Student-stated importance level"
+        },
+        "priority_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Calculated priority score (0-100)"
+        },
+        "priority_category": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Urgent"],
+          "description": "Priority category: Low (0-39), Medium (40-69), High (70-89), Urgent (90-100)"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion status"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when task was created"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of last modification"
+        }
+      }
+    },
+    "AgentInput": {
+      "type": "object",
+      "description": "Input data for Strategist agent",
+      "required": ["tasks", "context"],
+      "properties": {
+        "tasks": {
+          "type": "array",
+          "description": "List of tasks to analyze",
+          "items": {
+            "$ref": "#/definitions/Task"
+          }
+        },
+        "context": {
+          "type": "object",
+          "description": "Contextual metadata for priority calculation",
+          "required": ["current_date"],
+          "properties": {
+            "current_date": {
+              "type": "string",
+              "format": "date",
+              "description": "Current date for due date proximity calculation (ISO 8601: YYYY-MM-DD)"
+            },
+            "user_preferences": {
+              "type": "object",
+              "description": "Optional user preferences (e.g., workload threshold)",
+              "properties": {
+                "workload_threshold": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 3,
+                  "description": "Number of High/Urgent tasks that triggers workload warning"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "AgentOutput": {
+      "type": "object",
+      "description": "Output from Strategist agent",
+      "required": ["recommendations", "metadata"],
+      "properties": {
+        "recommendations": {
+          "type": "array",
+          "description": "List of strategic recommendations for the user",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "maxItems": 5
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Agent processing metadata and calculated values",
+          "required": ["task_priorities", "calculation_breakdown"],
+          "properties": {
+            "task_priorities": {
+              "type": "object",
+              "description": "Mapping of task IDs to calculated priority scores",
+              "patternProperties": {
+                "^[0-9]+$": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            },
+            "workload_warning": {
+              "type": ["string", "null"],
+              "description": "Warning message if heavy workload detected (3+ High/Urgent tasks), or null"
+            },
+            "calculation_breakdown": {
+              "type": "object",
+              "description": "Detailed breakdown of priority calculation factors per task",
+              "patternProperties": {
+                "^[0-9]+$": {
+                  "type": "object",
+                  "required": ["due_date_score", "importance_score", "complexity_score", "total_score"],
+                  "properties": {
+                    "due_date_score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 50,
+                      "description": "Points from due date proximity (50% weight)"
+                    },
+                    "importance_score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 35,
+                      "description": "Points from importance level (35% weight)"
+                    },
+                    "complexity_score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 15,
+                      "description": "Points from task complexity (15% weight)"
+                    },
+                    "total_score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100,
+                      "description": "Total weighted priority score"
+                    },
+                    "days_until_due": {
+                      "type": "integer",
+                      "description": "Number of days from current_date to due_date"
+                    },
+                    "complexity_keywords": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Keywords detected in description that influenced complexity score"
+                    }
+                  }
+                }
+              }
+            },
+            "agent_version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "description": "Strategist agent version (semantic versioning)",
+              "example": "1.0.0"
+            }
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "description": "Root schema - use AgentInput for inputs and AgentOutput for outputs",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/AgentInput",
+      "description": "Use this schema to validate agent inputs"
+    },
+    {
+      "$ref": "#/definitions/AgentOutput",
+      "description": "Use this schema to validate agent outputs"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Sample AgentInput",
+      "value": {
+        "tasks": [
+          {
+            "id": 1,
+            "name": "CS 101 Final Project",
+            "course": "Computer Science",
+            "due_date": "2025-12-20",
+            "description": "Build a web application demonstrating CRUD operations",
+            "importance": "High",
+            "priority_score": 0,
+            "priority_category": "Low",
+            "completed": false,
+            "created_at": "2025-12-14T10:00:00Z",
+            "updated_at": "2025-12-14T10:00:00Z"
+          },
+          {
+            "id": 2,
+            "name": "Math Homework Chapter 5",
+            "course": "Calculus",
+            "due_date": "2025-12-16",
+            "description": "Problems 1-20",
+            "importance": "Medium",
+            "priority_score": 0,
+            "priority_category": "Low",
+            "completed": false,
+            "created_at": "2025-12-14T11:00:00Z",
+            "updated_at": "2025-12-14T11:00:00Z"
+          }
+        ],
+        "context": {
+          "current_date": "2025-12-14",
+          "user_preferences": {
+            "workload_threshold": 3
+          }
+        }
+      }
+    },
+    {
+      "title": "Sample AgentOutput",
+      "value": {
+        "recommendations": [
+          "Focus on CS 101 Final Project first (Urgent priority, due in 6 days)",
+          "Break the project into smaller milestones to avoid last-minute stress",
+          "Schedule 2-hour blocks this weekend for initial planning"
+        ],
+        "metadata": {
+          "task_priorities": {
+            "1": 85.5,
+            "2": 62.0
+          },
+          "workload_warning": null,
+          "calculation_breakdown": {
+            "1": {
+              "due_date_score": 40.5,
+              "importance_score": 33.0,
+              "complexity_score": 12.0,
+              "total_score": 85.5,
+              "days_until_due": 6,
+              "complexity_keywords": ["project", "build", "application"]
+            },
+            "2": {
+              "due_date_score": 42.0,
+              "importance_score": 20.0,
+              "complexity_score": 0.0,
+              "total_score": 62.0,
+              "days_until_due": 2,
+              "complexity_keywords": []
+            }
+          },
+          "agent_version": "1.0.0"
+        }
+      }
+    }
+  ]
+}

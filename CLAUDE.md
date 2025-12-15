@@ -208,3 +208,10 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 
 ## Code Standards
 See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+
+## Active Technologies
+- Python 3.13+ + UV (package manager), colorama (optional, for color-coded console output), standard library (datetime, dataclasses, typing) (001-studyflow-ai-companion)
+- In-memory data structures (Python lists and dictionaries) for Phase I - no external database (001-studyflow-ai-companion)
+
+## Recent Changes
+- 001-studyflow-ai-companion: Added Python 3.13+ + UV (package manager), colorama (optional, for color-coded console output), standard library (datetime, dataclasses, typing)
