@@ -1,0 +1,245 @@
+=================================================================
+API CONTRACT GENERATION COMPLETE
+=================================================================
+Generated: 2025-12-16
+Feature: 002-web-platform-migration
+Status: Complete
+
+=================================================================
+DELIVERABLES
+=================================================================
+
+Location: D:/spec-driven-dev/StudyFlow/specs/002-web-platform-migration/contracts/
+
+Files Created (69 KB total):
+1. auth-api.md (9.1 KB)
+   - 4 endpoints: register, login, logout, refresh
+   - JWT token contracts and security specifications
+   - HTTP-only cookie configuration
+   - Rate limiting rules
+   - CORS setup for dev/production
+
+2. tasks-api.md (15 KB)
+   - 6 endpoints: GET/POST/PATCH/DELETE/complete
+   - Advanced filtering, sorting, pagination
+   - Multi-tenant data isolation
+   - Complete schema definitions
+   - Database indexing strategy
+
+3. courses-api.md (13 KB)
+   - 6 endpoints: GET/POST/PATCH/DELETE + task association
+   - Color coding with palette support
+   - Statistics and aggregations
+   - Cascading delete operations
+   - Authorization enforcement
+
+4. ai-agents.md (19 KB)
+   - Strategist: Priority analysis contract
+   - Timekeeper: Schedule optimization contract
+   - Input/output schemas with detailed documentation
+   - Inter-agent communication flow
+   - Activity stream integration
+   - Processing algorithms and performance targets
+
+5. README.md (13 KB)
+   - Summary index and navigation
+   - Design principles and standards
+   - Implementation roadmap
+   - Comprehensive testing checklist
+   - FAQ and edge case handling
+   - Security and performance requirements
+
+=================================================================
+COVERAGE ALIGNMENT
+=================================================================
+
+Feature Specification (spec.md) Requirements:
+✅ User Stories 1-6: All covered in auth-api, tasks-api, courses-api
+✅ Functional Requirements (FR-001 to FR-030): All mapped to endpoints
+✅ Data Entities: User, Task, Course, AI Insights, Activity Stream
+✅ Success Criteria: Measurable outcomes documented (SC-001 to SC-015)
+✅ Assumptions: Reflected in contract design
+✅ Dependencies: Listed with implementation guidance
+
+Implementation Plan (plan.md) Architecture:
+✅ FastAPI backend with SQLModel ORM
+✅ JWT authentication (15-min access, 7-day refresh)
+✅ REST API with /api/v1/ prefix
+✅ Multi-user data isolation
+✅ Async agent processing
+✅ Activity stream logging
+✅ Performance targets aligned
+
+=================================================================
+SECURITY FEATURES
+=================================================================
+
+✅ Authentication:
+   - JWT tokens in HTTP-only cookies
+   - Secure password hashing (bcrypt/Argon2)
+   - Token expiration enforcement
+   - Rate limiting on login attempts
+
+✅ Authorization:
+   - User ownership verification on all endpoints
+   - 403 Forbidden for cross-user access attempts
+   - 401 Unauthorized for missing/invalid tokens
+   - SQL query filtering by user_id
+
+✅ Data Protection:
+   - No PII in error messages
+   - Input validation on all requests
+   - SQL injection prevention (ORM parameterization)
+   - XSS prevention (JSON response, no HTML)
+
+✅ CORS:
+   - Restrictive origin whitelisting
+   - Credentials allowed only for same-origin requests
+   - Separate dev/production configurations
+
+=================================================================
+PERFORMANCE TARGETS
+=================================================================
+
+API Endpoints:
+- CRUD operations: <100ms p95 latency
+- Single record fetch: <50ms p95
+- List with pagination: <100ms p95
+
+AI Agents:
+- Strategist analysis: <2 seconds (50 tasks)
+- Timekeeper schedule: <10 seconds (typical workload)
+- Activity stream update: <1 second
+
+Scaling:
+- Support 100+ concurrent users
+- Handle ~100 tasks per user
+- Database indexes on hot paths (user_id, due_date, course_id)
+
+=================================================================
+TESTING REQUIREMENTS
+=================================================================
+
+Unit Tests:
+- Validation rules (email, password, priority, etc.)
+- Error response format consistency
+- Pagination logic
+- Filter/sort combinations
+- Algorithm correctness (Strategist, Timekeeper)
+
+Integration Tests:
+- Full auth flow (register → login → protected endpoint → logout)
+- Task lifecycle (create → update → complete → delete)
+- Agent pipeline (task change → Strategist → Timekeeper → activity stream)
+- Concurrent updates to same resource
+
+Authorization Tests:
+- Cross-user access prevention (403 Forbidden)
+- Token expiration handling (401 Unauthorized)
+- Permission enforcement
+
+Data Integrity Tests:
+- Persistence across sessions
+- Consistency across devices
+- Atomic operations
+- Soft delete recovery (future)
+
+Performance Tests:
+- Load testing with 100+ concurrent users
+- Benchmark against latency targets
+- Query performance with indexes
+- Memory usage profiling
+
+=================================================================
+NEXT STEPS
+=================================================================
+
+Phase 1: Core API Implementation (Weeks 1-2)
+1. Create FastAPI application structure
+2. Implement User, Task, Course models with SQLModel
+3. Implement auth endpoints with Better Auth
+4. Implement CRUD endpoints for tasks and courses
+5. Add authorization checks to all endpoints
+6. Test contract compliance
+
+Phase 2: Agent Integration (Weeks 3-4)
+1. Port Strategist from console to service
+2. Implement Timekeeper schedule algorithm
+3. Add activity stream logging
+4. Integrate agent triggers (task changes, scheduled)
+5. Test agent communication flow
+
+Phase 3: Polish & Testing (Weeks 5-6)
+1. Unit test all endpoints (80%+ coverage target)
+2. Integration tests for full workflows
+3. Contract validation tests
+4. E2E tests simulating user actions
+5. Performance benchmarking
+6. Security review and penetration testing
+
+Phase 4: Production Deployment (Weeks 7+)
+1. Database setup (Neon PostgreSQL)
+2. Deployment configuration (Docker, environment)
+3. Monitoring and alerting
+4. Load testing (production simulation)
+5. Go-live
+
+=================================================================
+IMPLEMENTATION GUIDANCE
+=================================================================
+
+Backend (FastAPI):
+- Use SQLModel ORM with async engine
+- Pydantic v2 for request/response validation
+- Better Auth for session management
+- Alembic for database migrations
+- pytest for test framework
+
+Frontend (Next.js):
+- Use Zod for client-side validation
+- Better Auth client for token management
+- Zustand for global state (task/course lists)
+- axios with credentials for API calls
+- React Testing Library for unit tests
+- Playwright for E2E tests
+
+Database (PostgreSQL):
+- Create indexes on (user_id, due_date), (user_id, course_id)
+- Use relationships for User → Task, User → Course
+- Foreign key constraints with CASCADE on user deletion
+- Transaction support for multi-step operations
+
+=================================================================
+DOCUMENTATION REFERENCES
+=================================================================
+
+Location: D:/spec-driven-dev/StudyFlow/
+
+Feature Spec: specs/002-web-platform-migration/spec.md
+Implementation Plan: specs/002-web-platform-migration/plan.md
+Database Schema: (To be created in Phase 1)
+API Contracts: specs/002-web-platform-migration/contracts/ (THIS)
+PHR Record: history/prompts/002-web-platform-migration/0004-...
+
+Constitution: .specify/memory/constitution.md
+Dev Rules: CLAUDE.md
+
+=================================================================
+VALIDATION CHECKLIST
+=================================================================
+
+✅ All contract files created and verified
+✅ Endpoints match feature specification requirements
+✅ Error scenarios documented comprehensively
+✅ Performance targets reasonable for Phase 1 scale
+✅ Security principles aligned with Constitution
+✅ Multi-tenant data isolation enforced
+✅ Authorization and authentication documented
+✅ Database indexing strategy provided
+✅ Implementation roadmap defined
+✅ Testing requirements specified
+✅ PHR record created with full context
+
+=================================================================
+END OF REPORT
+=================================================================
